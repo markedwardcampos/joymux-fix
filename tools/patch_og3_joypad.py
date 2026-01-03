@@ -167,7 +167,10 @@ def parse_current_amux_cells(block):
     """
     m = re.search(r'^\s*amux-channel-mapping\s*=\s*<([^>]+)>\s*;', block, re.M | re.I)
     if not m:
-        raise RuntimeError("未找到 amux-channel-mapping 属性")
+        # Default if missing: Assume standard mapping LX=0, LY=1, RX=2, RY=3
+        # Property order is [RY, RX, LY, LX] -> [3, 2, 1, 0]
+        print("Warning: amux-channel-mapping not found, assuming default [3, 2, 1, 0]")
+        return [3, 2, 1, 0]
     cells = []
     for tok in re.split(r'[\s,]+', m.group(1).strip()):
         if not tok: continue
